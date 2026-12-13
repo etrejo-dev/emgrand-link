@@ -79,7 +79,7 @@
     <string name="help_ask_q">Mi teléfono pregunta qué app abrir</string>
     <string name="help_ask_a">Elige Emgrand Link y luego «Siempre». Ya no volverá a preguntar.</string>
     <string name="help_setup_again">Repetir la configuración</string>
-    <string name="made_by">Basado en AA Bridge de Ali Morgan</string>
+    <string name="made_by">Basado en AA Bridge</string>
     <string name="about_credit">Que a su vez se basa en CarAALink de JObersi10</string>
     <string name="about_license">Libre y de código abierto, GPL-3.0</string>
     <string name="about_source">Código original</string>
