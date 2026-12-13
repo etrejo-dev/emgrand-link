@@ -155,6 +155,8 @@ class UsbLinkForegroundService : Service() {
                     ?: AppSettings.wirelessCar(this)
                 beginWireless(target)
             }
+            ACTION_MIRROR_START -> startMirror(intent)
+            ACTION_MIRROR_STOP -> dev.caraalink.video.MirrorController.stop("botón en la app")
             ACTION_STOP -> {
                 Log.i(TAG, "onStartCommand: ACTION_STOP")
                 stopping = true
@@ -331,6 +333,25 @@ class UsbLinkForegroundService : Service() {
         }
         phoneLog.log("service started without microphone (permission=$micGranted)")
         startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or location)
+    }
+
+    /** Emgrand Link: el espejo necesita el tipo mediaProjection activo antes de getMediaProjection(). */
+    private fun startMirror(intent: Intent) {
+        val code = intent.getIntExtra(EXTRA_MIRROR_CODE, 0)
+        @Suppress("DEPRECATION")
+        val data = intent.getParcelableExtra<Intent>(EXTRA_MIRROR_DATA) ?: return
+        val notification = buildNotification(ConnectionStateHolder.snapshot)
+        val micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val base = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        try {
+            startForeground(NOTIFICATION_ID, notification,
+                if (micGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else base)
+        } catch (e: Exception) {
+            phoneLog.log("mirror: startForeground(mediaProjection) rechazado: $e")
+            return
+        }
+        phoneLog.log("mirror: servicio con mediaProjection")
+        dev.caraalink.video.MirrorController.start(this, code, data)
     }
 
     private fun needsLocationForWifiDirect() = Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2
@@ -672,6 +693,10 @@ class UsbLinkForegroundService : Service() {
         const val ACTION_START_SNIFFER = "dev.caraalink.service.action.START_SNIFFER"
         const val ACTION_START_ADB_PROBE = "dev.caraalink.service.action.START_ADB_PROBE"
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
+        const val ACTION_MIRROR_START = "dev.caraalink.service.action.MIRROR_START"
+        const val ACTION_MIRROR_STOP = "dev.caraalink.service.action.MIRROR_STOP"
+        const val EXTRA_MIRROR_CODE = "mirror_code"
+        const val EXTRA_MIRROR_DATA = "mirror_data"
         const val ACTION_START_SESSION = "dev.caraalink.service.action.START_SESSION"
         /** A session that just failed stops the service; a leftover ERROR seen by a later update must not. */
         internal fun shouldStopOnError(previous: ConnectionPhase?, snapshot: ConnectionSnapshot): Boolean =

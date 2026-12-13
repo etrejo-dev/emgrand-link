@@ -103,6 +103,8 @@
     <string name="tile_link">Enlace</string>
     <string name="link_wireless_short">Inalámbrico</string>
     <string name="link_cable_short">Cable</string>
+    <string name="mirror_start">Ver mi teléfono en el auto</string>
+    <string name="mirror_stop">Volver a Android Auto</string>
 
     <!-- Solicitudes de donación desactivadas en esta versión; se conservan solo para que compile. -->
     <string name="support_if_helped" translatable="false"></string>

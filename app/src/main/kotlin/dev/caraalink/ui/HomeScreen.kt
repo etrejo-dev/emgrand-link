@@ -235,7 +235,23 @@ private fun HomeActions(state: HomeState, connection: ConnectionSnapshot, onOpen
     when (state) {
         HomeState.READY -> GlowButton(stringResource(R.string.home_connect_wireless), onOpenNearby)
         HomeState.SEARCHING, HomeState.CONNECTING -> DashLink(stringResource(R.string.home_use_another_car), onOpenNearby)
-        HomeState.CONNECTED -> if (connection.link == CarLink.WIRELESS) DashLink(stringResource(R.string.home_disconnect)) { stopLink(context) }
+        HomeState.CONNECTED -> {
+            // Emgrand Link: modo Espejo (solo para ver; vuelve solo a Android Auto al avanzar).
+            if (dev.caraalink.video.MirrorController.active) {
+                GlowButton(stringResource(R.string.mirror_stop), {
+                    context.startService(Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java)
+                        .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_MIRROR_STOP))
+                })
+            } else {
+                GlowButton(stringResource(R.string.mirror_start), {
+                    context.startActivity(Intent(context, dev.caraalink.video.MirrorActivity::class.java))
+                })
+            }
+            if (connection.link == CarLink.WIRELESS) {
+                Spacer(Modifier.height(4.dp))
+                DashLink(stringResource(R.string.home_disconnect)) { stopLink(context) }
+            }
+        }
         HomeState.NEEDS_TAP -> AmberButton(stringResource(R.string.open_aa), { AndroidAutoServer.openSettings(context) })
         HomeState.NOT_FOUND -> {
             GlowButton(stringResource(R.string.home_try_again), { retryWireless(context, connection) })

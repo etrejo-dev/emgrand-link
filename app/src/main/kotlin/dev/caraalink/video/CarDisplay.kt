@@ -35,9 +35,65 @@ class CarDisplay(
         private set
     private var touchDownAt = 0L
 
+    // --- Emgrand Link: modo Espejo ---
+    // La pantalla del teléfono (MediaProjection) va a la misma superficie del codificador;
+    // mientras tanto la pantalla virtual de Android Auto queda desconectada, sin destruirse.
+    private var currentSurface: Surface? = null
+    private var currentSize: Pair<Int, Int> = 0 to 0
+    private var mirrorDisplay: VirtualDisplay? = null
+    private var projection: android.media.projection.MediaProjection? = null
+    val isMirroring: Boolean get() = mirrorDisplay != null
+
+    init { active = this }
+
+    /** Muestra la pantalla del teléfono en el auto. Devuelve false si aún no hay superficie del auto. */
+    fun startMirror(mp: android.media.projection.MediaProjection, onReady: (Boolean) -> Unit) = main.post {
+        val surface = currentSurface
+        val (w, h) = currentSize
+        if (surface == null || w == 0) { logger.log("mirror: no hay superficie del auto todavía"); onReady(false); return@post }
+        stopMirrorNow()
+        projection = mp
+        val dpi = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
+        carDisplay?.surface = null
+        mirrorDisplay = try {
+            mp.createVirtualDisplay("EmgrandMirror", w, h, dpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, main)
+        } catch (e: Exception) {
+            logger.log("mirror: createVirtualDisplay falló: $e"); null
+        }
+        if (mirrorDisplay == null) { carDisplay?.surface = surface; onReady(false); return@post }
+        logger.log("mirror: activo ${w}x$h")
+        onReady(true)
+    }
+
+    /** Regresa a Android Auto / pantalla de estado. */
+    fun stopMirror() = main.post { stopMirrorNow() }
+
+    private fun stopMirrorNow() {
+        val md = mirrorDisplay ?: return
+        mirrorDisplay = null
+        runCatching { md.surface = null }
+        runCatching { md.release() }
+        projection = null
+        carDisplay?.surface = currentSurface
+        showCurrent()
+        logger.log("mirror: detenido, de vuelta a la pantalla normal")
+    }
+
     /** Point the car display at a (new) encoder surface of [w]x[h]. */
     fun attach(surface: Surface, w: Int, h: Int) = main.post {
         val dpi = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
+        currentSurface = surface
+        currentSize = w to h
+        mirrorDisplay?.let { md ->
+            // Codificador reconstruido mientras el espejo está activo: el espejo sigue en la nueva superficie.
+            runCatching { md.resize(w, h, dpi); md.surface = surface }
+            carDisplay?.let { runCatching { it.resize(w, h, dpi) } } ?: run {
+                val dm = context.getSystemService(DisplayManager::class.java)
+                carDisplay = dm.createVirtualDisplay("CarAALink", w, h, dpi, null, 0)
+            }
+            return@post
+        }
         val existing = carDisplay
         if (existing == null) {
             val dm = context.getSystemService(DisplayManager::class.java)
@@ -113,6 +169,7 @@ class CarDisplay(
 
     /** Car touch in car-display pixels, delivered to whatever is on screen. */
     fun touch(action: Int, x: Float, y: Float) = main.post {
+        if (mirrorDisplay != null) return@post // Espejo: solo para ver; se controla desde el teléfono.
         val view = presentation?.window?.decorView ?: return@post
         val now = SystemClock.uptimeMillis()
         if (action == MotionEvent.ACTION_DOWN) touchDownAt = now
@@ -125,9 +182,20 @@ class CarDisplay(
     fun redraw() = main.post { presentation?.window?.decorView?.invalidate() }
 
     fun release() = main.post {
+        mirrorDisplay?.let { runCatching { it.release() } }
+        mirrorDisplay = null
+        projection?.let { runCatching { it.stop() } }
+        projection = null
+        if (active === this) active = null
+        dev.caraalink.video.MirrorController.onCarGone()
         presentation?.dismiss()
         presentation = null
         carDisplay?.release()
         carDisplay = null
+    }
+
+    companion object {
+        /** La pantalla del auto de la sesión actual (una a la vez). */
+        @Volatile var active: CarDisplay? = null
     }
 }
