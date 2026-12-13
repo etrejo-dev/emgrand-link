@@ -49,7 +49,9 @@ object PerfStats {
     @Volatile var aaDecoderMisses = 0L
 
     fun recordMirrorFrame(size: Int) = mirror.record(size)
-    fun recordAaFrame(size: Int) = aa.record(size)
+    /** Total AA frames received; the encoder watchdog compares it against encoder output. */
+    @Volatile var aaFramesTotal = 0L
+    fun recordAaFrame(size: Int) { aaFramesTotal++; aa.record(size) }
 
     fun summary(): String {
         val parts = mutableListOf<String>()

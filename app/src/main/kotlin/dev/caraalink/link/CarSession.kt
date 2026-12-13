@@ -59,7 +59,45 @@ class CarSession(
     private var pendingRequests = 0
     private var waitingForKey = true
 
+    // --- Emgrand Link: vigilante del codificador ---
+    // Log real (13-dic-2026): Android Auto seguía mandando ~30 fps pero el codificador
+    // hacia el auto dejó de producir cuadros (encoded=0) por casi 2 minutos tras usar la voz.
+    // Si AA sigue llegando y el codificador no saca nada por 1.5 s, se pide keyframe;
+    // a los 3 s se reconstruye codificador + pantalla virtual con la misma configuración.
+    private val encoderWatchdog = android.os.Handler(android.os.Looper.getMainLooper())
+    private var wdLastEncoded = -1L
+    private var wdLastAa = 0L
+    private var wdStallSince = 0L
+    private var wdLastRebuild = 0L
+    private val encoderWatchdogTick = object : Runnable {
+        override fun run() {
+            if (released) return
+            val now = android.os.SystemClock.elapsedRealtime()
+            val aaNow = dev.caraalink.diagnostics.PerfStats.aaFramesTotal
+            val aaFlowing = aaNow > wdLastAa
+            if (encoder != null && config != null && framesEncoded == wdLastEncoded && aaFlowing) {
+                if (wdStallSince == 0L) wdStallSince = now
+                val stalled = now - wdStallSince
+                if (stalled >= 1500) encoder?.requestKeyFrame()
+                if (stalled >= 3000 && now - wdLastRebuild >= 5000) {
+                    logger.log("encoder watchdog: sin cuadros por ${stalled} ms con AA activo -- reconstruyendo codificador")
+                    wdLastRebuild = now
+                    wdStallSince = 0L
+                    lastBitRate = -1
+                    config?.let { runCatching { onCaptureConfig(it) }.onFailure { e -> logger.log("encoder watchdog rebuild failed: $e") } }
+                }
+            } else {
+                wdStallSince = 0L
+            }
+            wdLastEncoded = framesEncoded
+            wdLastAa = aaNow
+            encoderWatchdog.postDelayed(this, 500)
+        }
+    }
+
     fun start(): Boolean {
+        encoderWatchdog.removeCallbacksAndMessages(null)
+        encoderWatchdog.postDelayed(encoderWatchdogTick, 2000)
         val accessory = accessory ?: return false
         val conn = UsbAccessoryConnection.open(context, accessory) ?: run {
             logger.log("openAccessory() returned null")
@@ -81,6 +119,8 @@ class CarSession(
 
     /** The same channels over the car's Wi-Fi Direct TCP connections; the car shows up on its first CLIENT_INFO. */
     fun startWireless() {
+        encoderWatchdog.removeCallbacksAndMessages(null)
+        encoderWatchdog.postDelayed(encoderWatchdogTick, 2000)
         features.start()
         transport = SocketTransport(logger, channels(), ::onTransportClosed).also { it.start() }
     }
@@ -113,6 +153,7 @@ class CarSession(
     private fun release() {
         released = true
         aaWatchdog.removeCallbacksAndMessages(null)
+        encoderWatchdog.removeCallbacksAndMessages(null)
         pollThread?.interrupt()
         pollThread = null
         AndroidAutoServer.cancelNeedsTap(context)
