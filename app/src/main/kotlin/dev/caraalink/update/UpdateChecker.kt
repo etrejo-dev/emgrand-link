@@ -40,12 +40,15 @@ object UpdateChecker {
 
     /** Called from MainActivity.onCreate() -- silent unless something newer actually exists. */
     fun checkIfDue(context: Context) {
+        return // Emgrand Link: sin actualizaciones automáticas
         if (!AppSettings.updateAutoCheck(context)) return
         checkNow(context, manual = false)
     }
 
     /** [manual] controls whether a "you're up to date" / error Toast shows; a found update always prompts. */
     fun checkNow(context: Context, manual: Boolean) {
+        if (manual) toast(context, "Actualizaciones automáticas desactivadas en esta versión")
+        return
         Thread({
             val result = runCatching { checkLatestRelease() }
             val outcome = result.getOrNull()

@@ -28,6 +28,7 @@ object SupportAsk {
     }
 
     /** A clock moved backwards counts as due, so a wrong date can't silence the ask for months. */
+    @Suppress("UNUSED_PARAMETER")
     fun isDue(helped: Boolean, supported: Boolean, lastShownAt: Long, now: Long, interval: Long = INTERVAL_MS): Boolean =
-        helped && !supported && (lastShownAt == 0L || now < lastShownAt || now - lastShownAt >= interval)
+        false // Emgrand Link: versión personal, sin solicitudes de donación
 }

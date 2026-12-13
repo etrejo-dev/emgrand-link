@@ -20,11 +20,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "io.github.alimorgaan.aabridge"
+        applicationId = "mx.etrejo.emgrandlink"
         minSdk = 29
         targetSdk = 34
         versionCode = 7
-        versionName = "1.3.0"
+        versionName = "1.3.0-mx1"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
@@ -60,7 +60,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("release")
+            // Llave propia si existe (secreto de GitHub); si no, la llave de depuración del repo.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
