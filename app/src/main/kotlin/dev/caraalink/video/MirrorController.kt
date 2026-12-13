@@ -107,14 +107,34 @@ object MirrorController {
         locationManager?.let { runCatching { it.removeUpdates(speedListener) } }
         locationManager = null
         fastReadings = 0
+        anchor = null
     }
 
+    // Anclaje: dónde estaba el auto al iniciar el espejo.
+    private var anchor: Location? = null
+
+    /**
+     * Regla v2 (la v1 daba falsos positivos estacionado por el "brinco" del GPS):
+     * se considera movimiento solo si se cumplen LAS DOS cosas:
+     *  1) 3 lecturas seguidas arriba de ~12 km/h con precisión aceptable, y
+     *  2) el auto ya se alejó más de 40 m (+ margen de precisión) de donde inició el espejo.
+     */
     private val speedListener = LocationListener { loc: Location ->
-        // 2 lecturas seguidas arriba de ~8 km/h = el auto va avanzando.
-        if (loc.hasSpeed() && loc.speed > 2.2f) fastReadings++ else fastReadings = 0
-        if (fastReadings >= 2 && active) {
+        val accuracyOk = loc.hasAccuracy() && loc.accuracy <= 25f
+        if (anchor == null) {
+            if (accuracyOk) anchor = Location(loc)
+            return@LocationListener
+        }
+        val speedOk = loc.hasSpeed() && loc.speed > 3.4f &&
+            (!loc.hasSpeedAccuracy() || loc.speedAccuracyMetersPerSecond < 2f)
+        if (speedOk && accuracyOk) fastReadings++ else fastReadings = 0
+        val moved = anchor!!.distanceTo(loc)
+        val movedEnough = accuracyOk && moved > 40f + loc.accuracy
+        if (fastReadings >= 3 && movedEnough && active) {
             appContext?.let { toast(it, "Auto en movimiento: regresando a Android Auto") }
-            stop("movimiento ${"%.1f".format(loc.speed * 3.6f)} km/h")
+            stop("movimiento ${"%.1f".format(loc.speed * 3.6f)} km/h, ${moved.toInt()} m desde el inicio, precisión ${loc.accuracy.toInt()} m")
+        } else if (speedOk) {
+            logger?.log("gps: ${"%.1f".format(loc.speed * 3.6f)} km/h, ${moved.toInt()} m, precisión ${loc.accuracy.toInt()} m (no basta)")
         }
     }
 
