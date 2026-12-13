@@ -80,10 +80,10 @@ object AppSettings {
         }
 
     fun frameRate(context: Context): Int =
-        prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
+        prefs(context).getString("video_frame_rate", "60")?.toIntOrNull() ?: 60
 
     fun videoBitrateKbps(context: Context): Int =
-        prefs(context).getString("video_bitrate_kbps", "6000")?.toIntOrNull() ?: 6000
+        prefs(context).getString("video_bitrate_kbps", "12000")?.toIntOrNull() ?: 12000
 
     /**
      * Auto-detect replicates the exact formula CarDisplay.attach() already
@@ -101,10 +101,10 @@ object AppSettings {
     }
 
     /** True if the auto-DPI formula is in use; false means a manual value was set. */
-    fun videoDpiAuto(context: Context): Boolean = prefs(context).getBoolean("video_dpi_auto", true)
+    fun videoDpiAuto(context: Context): Boolean = prefs(context).getBoolean("video_dpi_auto", false)
 
     fun manualVideoDpi(context: Context): Int =
-        prefs(context).getString("video_dpi_manual", "160")?.toIntOrNull() ?: 160
+        prefs(context).getString("video_dpi_manual", "240")?.toIntOrNull() ?: 240
 
     fun audioSampleRateHz(context: Context): Int =
         prefs(context).getString("audio_sample_rate", "48000")?.toIntOrNull() ?: 48000
@@ -154,14 +154,17 @@ object AppSettings {
      * Custom resolution still wins outright when it's set.
      */
     fun videoDownscale720p(context: Context): Boolean =
-        prefs(context).getBoolean("video_downscale_720p", true)
+        prefs(context).getBoolean("video_downscale_720p", false)
 
     /** Moves every install once onto 720p at 30 fps, which tested much faster than 1080p at 60. */
     fun applyFastVideoDefaults(context: Context) {
         val p = prefs(context)
-        if (p.getBoolean("fast_video_defaults", false)) return
-        p.edit().putBoolean("video_downscale_720p", true).putString("video_frame_rate", "30")
-            .putBoolean("fast_video_defaults", true).apply()
+        // Emgrand Link: valores probados en el Emgrand 2026 (1080p, DPI 240, 12 Mbps, 60 fps), una sola vez.
+        if (p.getBoolean("emgrand_defaults_v1", false)) return
+        p.edit().putBoolean("video_downscale_720p", false).putString("video_frame_rate", "60")
+            .putString("video_bitrate_kbps", "12000").putBoolean("video_dpi_auto", false)
+            .putString("video_dpi_manual", "240")
+            .putBoolean("fast_video_defaults", true).putBoolean("emgrand_defaults_v1", true).apply()
     }
 
     /**
