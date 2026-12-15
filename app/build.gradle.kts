@@ -26,6 +26,8 @@ android {
         versionCode = 7
         versionName = "1.3.0-mx1"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
+        // Modo Espejo: apagado en la versión pública; -Pmirror=true para la versión personal.
+        buildConfigField("boolean", "MIRROR_ENABLED", (project.findProperty("mirror") ?: "false").toString())
     }
 
     buildFeatures {

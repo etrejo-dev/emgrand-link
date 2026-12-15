@@ -237,7 +237,9 @@ private fun HomeActions(state: HomeState, connection: ConnectionSnapshot, onOpen
         HomeState.SEARCHING, HomeState.CONNECTING -> DashLink(stringResource(R.string.home_use_another_car), onOpenNearby)
         HomeState.CONNECTED -> {
             // Emgrand Link: modo Espejo (solo para ver; vuelve solo a Android Auto al avanzar).
-            if (dev.caraalink.video.MirrorController.active) {
+            if (!dev.caraalink.BuildConfig.MIRROR_ENABLED) {
+                // Versión pública: sin modo Espejo.
+            } else if (dev.caraalink.video.MirrorController.active) {
                 GlowButton(stringResource(R.string.mirror_stop), {
                     context.startService(Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java)
                         .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_MIRROR_STOP))
