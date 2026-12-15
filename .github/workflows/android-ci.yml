@@ -38,25 +38,13 @@ jobs:
             echo "::warning::Sin llave propia: se firma con la llave de depuración del repo"
           fi
 
-      - name: Compilar versión pública (sin modo Espejo)
+      - name: Compilar APK
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk Emgrand-Link.apk
 
-      - name: Compilar versión personal (con modo Espejo)
-        run: |
-          ./gradlew assembleRelease --no-daemon -Pmirror=true
-          cp app/build/outputs/apk/release/app-release.apk Emgrand-Link-espejo.apk
-
-      - name: Guardar versión personal (solo como artefacto, no en Releases)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Emgrand-Link-espejo
-          path: Emgrand-Link-espejo.apk
-          retention-days: 7
-
-      - name: Publicar versión pública en Releases
+      - name: Publicar APK en Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

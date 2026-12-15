@@ -24,6 +24,7 @@ Otros modelos Geely con la misma pantalla probablemente funcionan, pero no está
 - **Valores de pantalla ajustados para pantallas anchas** (1080p, DPI 240): caben más apps en la barra lateral, aparece el botón de todas las apps y la pantalla se divide en mapa y música.
 - **Vigilante del video:** si la imagen hacia el auto se congela mientras Android Auto sigue activo (pasó en pruebas reales al usar la voz), se reinicia sola en un par de segundos.
 - **Sin solicitudes de donación ni actualizaciones automáticas:** cada versión se descarga e instala a mano.
+- **Modo Espejo (beta):** muestra la pantalla de tu teléfono en la pantalla del auto para ver YouTube, TikTok o jugar **estacionado**. Ver detalles abajo.
 - **Nombre de paquete propio** (`mx.etrejo.emgrandlink`): puede convivir con el original, aunque conviene usar solo una.
 
 ## Instalación
@@ -42,6 +43,19 @@ Otros modelos Geely con la misma pantalla probablemente funcionan, pero no está
 - Usa un cable USB **de datos**, bueno y corto.
 - Puedes apagar la pantalla del teléfono mientras manejas: la app sigue funcionando y el teléfono se calienta menos.
 - Para que Android Auto abra Google Maps en lugar de otra app de mapas, ábrelo una vez con la voz: *"Abrir Google Maps"*.
+
+## Modo Espejo (beta)
+
+Con el auto conectado, abre Emgrand Link y toca **"Ver mi teléfono en el auto (beta)"**. Android te pedirá permiso para compartir la pantalla: elige **pantalla completa**. Para regresar, toca **"Volver a Android Auto"**.
+
+- **Solo para ver:** se controla tocando el teléfono, no la pantalla del auto.
+- **No inicia si el GPS detecta que el auto va en movimiento**, y si el auto avanza (velocidad sostenida y más de 40 m recorridos) regresa solo a Android Auto.
+- La primera vez debes aceptar un aviso de seguridad.
+- El audio sale por el Bluetooth del teléfono.
+- Netflix, Prime Video, Disney+ y apps de bancos se ven en negro: bloquean la captura de pantalla.
+- Es una función **en prueba**: puede fallar o no funcionar en tu pantalla.
+
+> ⚠️ **Úsalo solo estacionado.** Ver videos o manipular el teléfono mientras manejas es peligroso e ilegal. El bloqueo por GPS es una ayuda, no una garantía: sin buena señal (estacionamientos techados, túneles) puede tardar en activarse o no activarse. Tú eres responsable de cómo lo usas.
 
 ## Seguridad y aviso legal
 
