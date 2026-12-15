@@ -16,7 +16,16 @@ Es una versión adaptada de [AA Bridge](https://github.com/alimorgaan/AA-Bridge)
 |---|---|---|---|
 | Geely Emgrand 2026 (México) | 1920×720, enlace QDLink | Google Pixel 10 Pro | ✅ Funciona por cable |
 
-Otros modelos Geely con la misma pantalla probablemente funcionan, pero no están probados. Si lo pruebas en otro auto, abre un *issue* con modelo, año y resultado.
+### Requisitos del teléfono
+
+- **Android 10 o más nuevo**, con Android Auto y servicios de Google (Play Store). **No funciona en iPhone** ni en Huawei sin Google.
+- Cualquier marca: Pixel, Samsung, Motorola, Xiaomi, OPPO, etc. No usa código nativo, así que corre en cualquier procesador.
+- **Xiaomi, Redmi, POCO, OPPO, Realme y Vivo** cierran apps en segundo plano para ahorrar batería. En esos teléfonos ve a Ajustes → Apps → Emgrand Link → Batería → **Sin restricciones**; si no, la conexión puede cortarse.
+- **Samsung:** si usas DeX, desactívalo mientras conectas el auto.
+
+### Pantallas del auto
+
+La app se conecta a pantallas que usan el enlace **CarbitLink** o **QDLink** (las que ya traen una app de "enlace con el teléfono"). Otros modelos Geely con la misma pantalla probablemente funcionan, pero no están probados. Si lo pruebas en otro auto, abre un *issue* con modelo, año y resultado.
 
 ## Qué cambia respecto a AA Bridge
 

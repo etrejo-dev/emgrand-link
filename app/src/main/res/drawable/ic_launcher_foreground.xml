@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Emgrand Link: volante (diseño propio). Lienzo 108dp; el dibujo vive dentro de la zona segura de 66dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- The bridge mark from docs/logo.svg, centred in the adaptive-icon safe zone. -->
-    <group
-        android:scaleX="0.45"
-        android:scaleY="0.45"
-        android:translateX="12.6"
-        android:translateY="19.15">
-        <path
-            android:pathData="M32,102 H152 M44,102 Q92,4 140,102 M68,102 V65 M92,102 V53 M116,102 V65"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="12"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-    </group>
+    <!-- aro -->
+    <path
+        android:pathData="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z"
+        android:strokeWidth="5.5"
+        android:strokeColor="#5DCAA5"
+        android:fillColor="#00000000" />
+    <!-- centro -->
+    <path
+        android:pathData="M54,48a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z"
+        android:strokeWidth="5"
+        android:strokeColor="#5DCAA5"
+        android:fillColor="#00000000" />
+    <!-- rayos: izquierdo, derecho e inferior -->
+    <path
+        android:pathData="M31,51L48,53M77,51L60,53M54,60L54,77"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeColor="#5DCAA5" />
 </vector>
