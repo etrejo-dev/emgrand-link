@@ -245,9 +245,14 @@ private fun HomeActions(state: HomeState, connection: ConnectionSnapshot, onOpen
                         .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_MIRROR_STOP))
                 })
             } else {
-                GlowButton(stringResource(R.string.mirror_start), {
-                    context.startActivity(Intent(context, dev.caraalink.video.MirrorActivity::class.java))
+                GlowButton(stringResource(R.string.mirror_youtube), {
+                    context.startActivity(Intent(context, dev.caraalink.video.MirrorActivity::class.java)
+                        .putExtra(dev.caraalink.video.MirrorActivity.EXTRA_OPEN_APP, "com.google.android.youtube"))
                 })
+                Spacer(Modifier.height(4.dp))
+                DashLink(stringResource(R.string.mirror_start)) {
+                    context.startActivity(Intent(context, dev.caraalink.video.MirrorActivity::class.java))
+                }
             }
             if (connection.link == CarLink.WIRELESS) {
                 Spacer(Modifier.height(4.dp))

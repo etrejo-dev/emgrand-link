@@ -55,11 +55,12 @@ La app se conecta a pantallas que usan el enlace **CarbitLink** o **QDLink** (la
 
 ## Modo Espejo (beta)
 
-Con el auto conectado, abre Emgrand Link y toca **"Ver mi teléfono en el auto (beta)"**. Android te pedirá permiso para compartir la pantalla: elige **pantalla completa**. Para regresar, toca **"Volver a Android Auto"**.
+Con el auto conectado, abre Emgrand Link y toca **"Ver YouTube en el auto"** (abre YouTube directo) o **"Ver mi teléfono en el auto (beta)"**. Android te pedirá permiso para compartir la pantalla: elige **pantalla completa**. Para regresar, toca **"Volver a Android Auto"**.
 
 - **Solo para ver:** se controla tocando el teléfono, no la pantalla del auto.
 - **No inicia si el GPS detecta que el auto va en movimiento**, y si el auto avanza (velocidad sostenida y más de 40 m recorridos) regresa solo a Android Auto.
 - La primera vez debes aceptar un aviso de seguridad.
+- **Horizontal automático:** si das el permiso «Modificar ajustes del sistema», el teléfono gira a horizontal mientras el espejo está activo (para que el video llene la pantalla) y regresa a como estaba al salir. Las apps que solo funcionan en vertical se quedan en vertical.
 - El audio sale por el Bluetooth del teléfono.
 - Netflix, Prime Video, Disney+ y apps de bancos se ven en negro: bloquean la captura de pantalla.
 - Es una función **en prueba**: puede fallar o no funcionar en tu pantalla.

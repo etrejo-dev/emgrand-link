@@ -29,6 +29,8 @@ class MirrorActivity : ComponentActivity() {
                 .putExtra(UsbLinkForegroundService.EXTRA_MIRROR_CODE, result.resultCode)
                 .putExtra(UsbLinkForegroundService.EXTRA_MIRROR_DATA, data)
             startForegroundService(intent)
+            // Abrir la app pedida (p. ej. YouTube) ya con el espejo arrancando.
+            openRequestedApp()
         }
         finish()
     }
@@ -43,7 +45,7 @@ class MirrorActivity : ComponentActivity() {
         }
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         if (prefs.getBoolean(KEY_ACCEPTED, false)) {
-            requestCapture()
+            askRotationThenCapture()
             return
         }
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -58,11 +60,43 @@ class MirrorActivity : ComponentActivity() {
             )
             .setPositiveButton("Entiendo y acepto") { _, _ ->
                 prefs.edit().putBoolean(KEY_ACCEPTED, true).apply()
-                requestCapture()
+                askRotationThenCapture()
             }
             .setNegativeButton("Cancelar") { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .show()
+    }
+
+    /** Una sola vez: ofrece el permiso para poner el teléfono en horizontal durante el espejo. */
+    private fun askRotationThenCapture() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (RotationHelper.canChange(this) || prefs.getBoolean(KEY_ROTATION_ASKED, false)) {
+            requestCapture(); return
+        }
+        prefs.edit().putBoolean(KEY_ROTATION_ASKED, true).apply()
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Pantalla horizontal automática")
+            .setMessage("Para que videos y juegos llenen la pantalla del auto, Emgrand Link puede girar tu teléfono a horizontal mientras el espejo está activo, y regresarlo como estaba al salir.\n\nPara eso Android pide el permiso «Modificar ajustes del sistema». Actívalo en la siguiente pantalla, regresa a Emgrand Link y vuelve a tocar el botón.")
+            .setPositiveButton("Dar permiso") { _, _ ->
+                runCatching {
+                    startActivity(Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS)
+                        .setData(android.net.Uri.parse("package:$packageName")))
+                }
+                finish()
+            }
+            .setNegativeButton("Ahora no") { _, _ -> requestCapture() }
+            .setOnCancelListener { requestCapture() }
+            .show()
+    }
+
+    private fun openRequestedApp() {
+        val pkg = getIntent().getStringExtra(EXTRA_OPEN_APP) ?: return
+        val launch = packageManager.getLaunchIntentForPackage(pkg)
+        if (launch == null) {
+            Toast.makeText(this, "No encontré la app en tu teléfono", Toast.LENGTH_LONG).show()
+            return
+        }
+        runCatching { startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     private fun requestCapture() {
@@ -81,5 +115,7 @@ class MirrorActivity : ComponentActivity() {
 
     companion object {
         private const val KEY_ACCEPTED = "mirror_safety_accepted_v1"
+        private const val KEY_ROTATION_ASKED = "mirror_rotation_asked_v1"
+        const val EXTRA_OPEN_APP = "open_app"
     }
 }

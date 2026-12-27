@@ -105,6 +105,7 @@
     <string name="link_cable_short">Cable</string>
     <string name="mirror_start">Ver mi teléfono en el auto (beta)</string>
     <string name="mirror_stop">Volver a Android Auto</string>
+    <string name="mirror_youtube">Ver YouTube en el auto</string>
 
     <!-- Solicitudes de donación desactivadas en esta versión; se conservan solo para que compile. -->
     <string name="support_if_helped" translatable="false"></string>

@@ -40,6 +40,8 @@ class CarAALinkApplication : Application() {
         // silently didn't take (older APK still running). Stamping the
         // exact build identity at startup removes that ambiguity for good.
         logger.log("CarAALinkApplication.onCreate build=${dev.caraalink.BuildConfig.GIT_SHA} versionName=${dev.caraalink.BuildConfig.VERSION_NAME}")
+        // Si la app se cerró con el espejo activo, regresa la rotación del teléfono a como estaba.
+        dev.caraalink.video.RotationHelper.restore(this)
         val androidAuto = runCatching {
             packageManager.getPackageInfo("com.google.android.projection.gearhead", 0).let { "${it.versionName} (${it.longVersionCode})" }
         }.getOrDefault("not installed")

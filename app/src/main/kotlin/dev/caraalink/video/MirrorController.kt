@@ -63,6 +63,7 @@ object MirrorController {
         car.startMirror(mp) { ok ->
             if (ok) {
                 active = true
+                if (RotationHelper.forceLandscape(ctx)) log.log("teléfono en horizontal")
                 fastReadings = 0
                 startSpeedWatch(ctx)
                 log.log("espejo activo")
@@ -81,6 +82,7 @@ object MirrorController {
         projection?.let { runCatching { it.stop() } }
         projection = null
         active = false
+        appContext?.let { RotationHelper.restore(it) }
     }
 
     /** La sesión con el auto terminó (cable desconectado, etc.). */
